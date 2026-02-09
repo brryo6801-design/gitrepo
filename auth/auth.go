@@ -11,11 +11,12 @@ import (
 var jwtSecret = []byte("your-secret-key")
 
 type Claims struct {
-	CustomerID string `json:"customer_id"`
+	CustomerID uint64 `json:"customer_id"`
 	jwt.RegisteredClaims
 }
 
-func GenerateToken(customerID string) (string, error) {
+// ✅ return string instead of uint64
+func GenerateToken(customerID uint64) (string, error) {
 	expirationTime := time.Now().Add(24 * time.Hour)
 
 	claims := &Claims{
@@ -30,6 +31,7 @@ func GenerateToken(customerID string) (string, error) {
 	return token.SignedString(jwtSecret)
 }
 
+// ✅ accept string instead of uint64
 func ValidateToken(tokenString string) (*Claims, error) {
 	token, err := jwt.ParseWithClaims(tokenString, &Claims{}, func(token *jwt.Token) (interface{}, error) {
 		return jwtSecret, nil
@@ -55,7 +57,6 @@ func AuthMiddleware() gin.HandlerFunc {
 			return
 		}
 
-		// Remove "Bearer " prefix if present
 		if len(tokenString) > 7 && tokenString[:7] == "Bearer " {
 			tokenString = tokenString[7:]
 		}

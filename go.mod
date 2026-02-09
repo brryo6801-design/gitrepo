@@ -1,4 +1,4 @@
-module Gorm
+module bank-user
 
 go 1.25.1
 
